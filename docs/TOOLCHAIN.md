@@ -8,7 +8,7 @@ Everything here is public. Nothing is needed from a private tree.
 | `glslangValidator`, `spirv-opt`, `spirv-val` | GLSL to SPIR-V | glslang 16.2, SPIRV-Tools 2026.1 (Ubuntu packages `glslang-tools`, `spirv-tools`) |
 | the PSBC compiler library (`PSBC_DIR`) | SPIR-V to PS5 GPU code, on the PC, through `tools/ngsc` | see below |
 | `clang`, `ld.lld`, `llvm-objcopy`, `llvm-readelf`, `llvm-objdump` | the in-game stub and core | LLVM 21 |
-| `prospero-clang` (`PS5_PAYLOAD_SDK`) | the loader | ps5-payload-dev SDK v0.50 |
+| `prospero-clang` (`PS5_PAYLOAD_SDK`) | the loader | ps5-payload-dev SDK v0.50 with [updated startup code for 14.40 and 14.42](#loader-sdk-for-firmware-1440-and-1442) |
 
 ## The shader compiler
 
@@ -37,25 +37,35 @@ The compiler runs on the PC only. No release file of NG contains it.
 patch (his `psbc_compile.c` differs from this one in about 300 lines). The first console test of the GPU layer
 settles it.
 
-## Loader SDK for firmware 14.40
+## Loader SDK for firmware 14.40 and 14.42
 
 The SDK startup code checks the console firmware before FGNG starts. The published 1.0.0 loaders
 recognize 14.00 and 14.10 in the 14.xx series. The stock v0.50 SDK adds 14.20 and 14.22.
-For 14.40, use the v0.50 tools with `crt1.o` from
-[ps5-payload-dev/sdk at dfcd88c](https://github.com/ps5-payload-dev/sdk/commit/dfcd88c5b30c6afd60a8ee771e46fef23e6a6aa0).
+The [14.40 branch](https://github.com/lippdev/ps5-fgng/commit/e7962c27cde983a5ae83bd16e58c027d9733c11b)
+already pairs the v0.50 tools with `crt1.o` from
+[SDK revision dfcd88c](https://github.com/ps5-payload-dev/sdk/commit/dfcd88c5b30c6afd60a8ee771e46fef23e6a6aa0),
+which added 14.42 and retained 14.40. You can reuse an SDK prepared by that branch.
 
-From the FGNG root, prepare a separate SDK once. This needs Python 3, `unzip`, `tar`, GNU Make and
-an LLVM installation with `llvm-config`, Clang and LLD. Set `LLVM_CONFIG` to select a specific
-installation if several are available.
+Set `PSBC_DIR` as described above. The loader also needs Python 3, `unzip`, `tar`, GNU Make
+and LLVM 21 with `llvm-config`, Clang, LLD and the LLVM tools on `PATH`. If you set `LLVM_CONFIG`,
+use its absolute path, for example `export LLVM_CONFIG="$(command -v llvm-config-21)"`.
+From the FGNG root, run the following.
 
 ```sh
-python3 -I tools/prepare_loader_sdk.py
-export PS5_PAYLOAD_SDK="$PWD/build/ps5-payload-sdk"
-make loader
-make check-release
+make loader-14.42
 ```
 
+With `PS5_PAYLOAD_SDK` unset, the target prepares a private SDK in `build/ps5-payload-sdk` on first use.
 The helper verifies both downloads by SHA-256 and replaces only `target/lib/crt1.o` in the new SDK.
-It refuses to overwrite an existing directory. To keep the SDK across `make clean`, pass a new
-directory outside `build/` as the script's argument and set `PS5_PAYLOAD_SDK` to that directory.
-The usual shader and core prerequisites still apply.
+If `PS5_PAYLOAD_SDK` is set, the target checks that installation without modifying it. If it points
+to the stock SDK, unset it and run the command again to use the private copy.
+
+The target checks `crt1.o` first, then relinks both loaders even when the selected SDK is older
+than a previous build. It runs `make check-release` and checks both unstripped files with `llvm-objdump`.
+The MOTION/FSR3 release file is `build/release/ps5-fg-ng.elf`. Its debug counterpart is `build/debug/ps5-fg-ng.elf`.
+The check looks for the two firmware comparisons in `__kernel_init` as compiled by LLVM 21.
+A different compiler may produce instructions it cannot verify. Console behavior on 14.42 remains untested.
+
+For the full PC test suite after the default build, run `make all PS5_PAYLOAD_SDK="$PWD/build/ps5-payload-sdk"`.
+To keep a private SDK across `make clean`, use `python3 -I tools/prepare_loader_sdk.py /path/to/new-sdk`
+and set `PS5_PAYLOAD_SDK` to that directory. The helper refuses to overwrite an existing directory.

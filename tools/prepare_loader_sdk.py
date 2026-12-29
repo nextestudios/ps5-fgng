@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare a private loader SDK with firmware 14.40 support. See docs/TOOLCHAIN.md."""
+"""Prepare a private loader SDK for firmware 14.40 and 14.42. See docs/TOOLCHAIN.md."""
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import argparse
@@ -12,6 +12,7 @@ import urllib.request
 
 SDK = "https://github.com/ps5-payload-dev/sdk"
 SDK_SHA256 = "2993a69e52fea04a32bf1753318fc60b3f918ab635bdf946870e7d1849557bb2"
+# This revision adds 14.42 and includes the earlier 14.40 change.
 CRT_REV = "dfcd88c5b30c6afd60a8ee771e46fef23e6a6aa0"
 CRT_SHA256 = "f7c0c8f221c4634355576b4e12d83bda072df0f0614e77147828bc43c6cb1955"
 

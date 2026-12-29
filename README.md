@@ -14,11 +14,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Swordpdf/ps5-fgng/releases/latest"><b>Download</b></a> ·
+  <a href="docs/TOOLCHAIN.md#loader-sdk-for-firmware-1440-and-1442"><b>Build for 14.42</b></a> ·
+  <a href="#download"><b>Upstream downloads</b></a> ·
   <a href="#getting-started"><b>Getting started</b></a> ·
   <a href="#lossless-scaling-lsfg-40"><b>LSFG 4.0</b></a> ·
   <a href="docs/REFERENCE.md"><b>Reference</b></a>
 </p>
+
+**Firmware 14.40 and 14.42** · This fork builds the MOTION/FSR3 loader with `make loader-14.42`.
+The build checks both firmware versions in the release and debug files. Testing on a PS5 running 14.42
+is still pending. See the [build instructions](docs/TOOLCHAIN.md#loader-sdk-for-firmware-1440-and-1442).
 
 ## Highlights
 
@@ -41,6 +46,9 @@
 <p align="center"><img src="docs/readme/settings.png" alt="FGNG's settings: a tab in the game's own Settings menu, and every setting on a web page for your phone" width="100%"></p>
 
 ## Download
+
+These are the original 1.0.0 downloads. For firmware 14.40 or 14.42, use this fork's
+[loader build](docs/TOOLCHAIN.md#loader-sdk-for-firmware-1440-and-1442) instead.
 
 | File | What it is |
 |---|---|
@@ -83,7 +91,7 @@ the [known issues](docs/REFERENCE.md#known-issues).
 
 ## Building and the source
 
-`make all` builds everything and runs the tests on a PC; the [reference](docs/REFERENCE.md#build) lists the tools.
+`make all` builds everything and runs the tests on a PC. The [reference](docs/REFERENCE.md#build) lists the tools.
 `loader/` is the file you send, `core/` runs in the game, `shaders/` holds the generators' GPU code.
 
 ## Credits

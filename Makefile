@@ -6,8 +6,9 @@
 #   make core test-inject  the in-game stub and core, and their run on the PC against a stand-in game and GPU
 #   make shaders         every .comp -> SPIR-V -> PS5 GPU code (needs glslangValidator, spirv-opt, PSBC_DIR)
 #   make loader          the payload ELF, both flavours (needs PS5_PAYLOAD_SDK)
+#   make loader-14.42    prepare or check the SDK, relink both loaders and verify firmware 14.40 and 14.42
 #   make check-release   proves that no debug text, and none of the debug build's pause pictures, is inside a release file
-#   make all             everything above
+#   make all             standard build and PC tests (needs PS5_PAYLOAD_SDK)
 #
 # Two flavours of everything, in build/release and build/debug. The debug flavour defines NG_DEBUG_BUILD;
 # nothing else differs in the build.
@@ -72,7 +73,12 @@ test: $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/switch_test.ok) $(BUILD)/host/g
       $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/life_test.ok) $(BUILD)/host/layout_test.ok $(BUILD)/host/spare_test.ok $(BUILD)/host/antilag_test.ok \
       $(BUILD)/host/fx_test.ok $(BUILD)/host/pause_image_test.ok $(BUILD)/host/motion_test.ok $(BUILD)/host/fsr3_hud_test.ok \
       $(BUILD)/host/fsr3_uimo_test.ok $(BUILD)/host/fsr3_shadow_test.ok $(BUILD)/host/sensors_test.ok \
-      $(BUILD)/host/post_test.ok
+      $(BUILD)/host/post_test.ok $(BUILD)/host/loader_fw_test.ok
+
+$(BUILD)/host/loader_fw_test.ok: tests/host/loader_fw_test.py tools/check_blob.py
+	@mkdir -p $(@D)
+	$(PY) $<
+	@touch $@
 
 # the pause image's texels (tools/gen_pause_image.py checks its own output), as C arrays for the loader
 $(PAUSE_BINS) &: tools/gen_pause_image.py tools/gen_sunset.py tools/gen_font.py
@@ -592,10 +598,25 @@ test-inject: $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/inject_test.ok $(BUILD)/
              $(BUILD)/$(f)/host/pad_test.ok $(BUILD)/$(f)/host/live_test.ok)
 
 # --- the loader (payload ELF) ---
-loader: $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/ps5-fg-ng.elf)
+LOADERS := $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/ps5-fg-ng.elf)
+loader: $(LOADERS)
 
 # The SDK links this object implicitly. Its firmware table can change without a source edit.
 LOADER_CRT := $(if $(PS5_PAYLOAD_SDK),$(PS5_PAYLOAD_SDK)/target/lib/crt1.o)
+
+# Only the firmware-specific target prepares a private SDK when none was selected.
+# A different SDK can have an older timestamp than the last ELF. Force just the two links.
+FW_SDK := $(or $(PS5_PAYLOAD_SDK),$(BUILD)/ps5-payload-sdk)
+.PHONY: loader-14.42
+loader-14.42: $(FW_SDK)/target/lib/crt1.o
+	$(PY) tools/check_blob.py loader "$<"
+	$(MAKE) PS5_PAYLOAD_SDK="$(FW_SDK)" -W "$<" check-release
+	$(PY) tools/check_blob.py loader $(LOADERS)
+
+ifeq ($(strip $(PS5_PAYLOAD_SDK)),)
+$(FW_SDK)/target/lib/crt1.o:
+	$(PY) tools/prepare_loader_sdk.py "$(FW_SDK)"
+endif
 
 define LOADER
 $(BUILD)/$(1)/ps5-fg-ng.elf: $(LOADER_C) $(LOADER_CRT) $(wildcard loader/*.h common/*.h) switches/switches.def \

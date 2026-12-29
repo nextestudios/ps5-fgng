@@ -535,7 +535,7 @@ table, and `make check-release` fails if any of it is found inside a release fil
 
 ## Build
 
-For firmware 14.40, [prepare the loader SDK](TOOLCHAIN.md#loader-sdk-for-firmware-1440) before `make loader` or `make all`.
+For firmware 14.40 or 14.42, follow the [loader build instructions](TOOLCHAIN.md#loader-sdk-for-firmware-1440-and-1442).
 
 ```sh
 make test            # host tests, both builds
@@ -544,8 +544,9 @@ make shaders         # needs glslangValidator, spirv-opt, spirv-val, and PSBC_DI
 make core            # the in-game stub and core (needs clang, ld.lld)
 make test-inject     # stub and core on the PC against a stand-in game and GPU
 make loader          # needs PS5_PAYLOAD_SDK
+make loader-14.42    # prepare or check the SDK, relink both loaders and check for 14.40 and 14.42
 make check-release
-make all             # everything
+make all             # standard build and PC tests with PS5_PAYLOAD_SDK
 ```
 
 `docs/TOOLCHAIN.md` says where each tool comes from, `docs/ARCHITECTURE.md` how the parts work together,

@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""check_blob.py - the rules a piece of injected code must keep, checked on its linked ELF.
+"""check_blob.py - build checks for the stubs, core and loader.
 
   check_blob.py stub <stub.elf> <stub.bin> <max bytes> [placeholder]
       no data, no relocations, nothing addressed through the instruction pointer, the placeholder exactly once
   check_blob.py core <core.elf> <core.bin>
       only relative relocations, a sane head
+  check_blob.py loader <crt1.o or loader.elf> ...
+      the SDK startup code compares the firmware against both 14.40 and 14.42
   check_blob.py cut <whole.bin> <core.img>
       cut the flat copy of the core ELF at the end of the image (its head says where)
   check_blob.py room <core.h> <first define> <end define> <align> <table define> <a.ngs> ...
       the shaders' code, placed one after the other on <align> bytes as the core places it, fits the room between the
       two offsets of core.h, and no shader's table is longer than the table step there
 
-The first two need llvm-readelf and llvm-objdump on PATH.
+The ELF checks use llvm-readelf and llvm-objdump on PATH.
 """
 import re
 import struct
@@ -76,6 +78,24 @@ def core(elf, binary):
     print(f"check_blob: core ok, file {len(data)} bytes, memory {memory} bytes, entry {entry:#x}")
 
 
+def loader(elf):
+    # Only count comparisons in the SDK's firmware dispatch. A version elsewhere in
+    # the ELF (a report string, data or an unrelated function) proves nothing here.
+    try:
+        asm = run("llvm-objdump", "--disassemble-symbols=__kernel_init", "--no-show-raw-insn",
+                  "--print-imm-hex", "--x86-asm-syntax=att", elf)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        sys.exit(f"{elf}: cannot inspect SDK startup code: {getattr(exc, 'stderr', None) or exc}")
+    comparisons = re.findall(r"^\s*[0-9a-f]+:\s+cmpl?\s+\$(0x[0-9a-f]+),", asm, re.M | re.I)
+    values = {int(v, 16) for v in comparisons}
+    required = {0x14400000: "14.40", 0x14420000: "14.42"}
+    missing = [name for value, name in required.items() if value not in values]
+    if missing:
+        sys.exit(f"{elf}: cannot verify firmware {', '.join(missing)} in __kernel_init. "
+                 "See docs/TOOLCHAIN.md for the loader SDK.")
+    print(f"check_blob: {elf} has firmware comparisons for {' and '.join(required.values())}")
+
+
 def cut(whole, out):
     data = open(whole, "rb").read()
     magic, _, image, _ = struct.unpack_from("<4Q", data)
@@ -109,7 +129,10 @@ def room(header, first, end, align, table, files):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "cut":
+    if len(sys.argv) >= 3 and sys.argv[1] == "loader":
+        for path in sys.argv[2:]:
+            loader(path)
+    elif len(sys.argv) == 4 and sys.argv[1] == "cut":
         cut(sys.argv[2], sys.argv[3])
     elif len(sys.argv) >= 8 and sys.argv[1] == "room":
         room(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6], sys.argv[7:])
