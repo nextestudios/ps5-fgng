@@ -1832,6 +1832,9 @@ static void fix_tests(struct session *t, const char *stub, const char *core, str
     for (int i = 0; i < 40 && t->s->state != NG_ST_STOPPED; i++)
         frame(t, core);
 
+    /* The fixed 60/120 Hz displays in 4 through 4d use the test clock. A host scheduling delay during
+     * fake_wait_vblank can otherwise turn a 120 Hz wait into a measured 10 ms or more in 4c. */
+    drawn_tsc_set(1000);
     /* 4. 30 to 60 on a 120 Hz output: each flip held 2 vblanks (flip rate 1), as ps5-mvfg's g_hold2. The mode is the
      * start's (struct ng_shared run_mode, from the loader); 40 to 120 there, and 30 to 60 at 60 Hz, flip at rate 0 */
     motion_start(t, stub, core, l, &r, 0, 120);
@@ -1939,6 +1942,7 @@ static void fix_tests(struct session *t, const char *stub, const char *core, str
     for (int i = 0; i < 40 && t->s->state != NG_ST_STOPPED; i++)
         frame(t, core);
 
+    drawn_tsc_set(0); /* back to the processor's counter for the live output switch */
     /* 4e. a Frame Rates change while the game runs (the switch mode_now=1: the loader asks, core/show.c change_step
      * answers at a frame of the game with the stage ended as at a pause), ps5-mvfg's Mode at once. A start made for 30
      * to 60 on a screen of 60 Hz that offers 120 Hz (the question put, no request): 40 to 120 asks for 120 Hz, the
