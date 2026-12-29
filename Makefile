@@ -601,19 +601,31 @@ test-inject: $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/inject_test.ok $(BUILD)/
 LOADERS := $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/ps5-fg-ng.elf)
 loader: $(LOADERS)
 
+# Keep the private SDK relative even if it was exported as "$PWD/build/ps5-payload-sdk".
+# A space in the checkout's path would otherwise split Make's prerequisites.
+PRIVATE_SDK := $(BUILD)/ps5-payload-sdk
+LOADER_SDK := $(PS5_PAYLOAD_SDK)
+ifeq ($(LOADER_SDK),$(abspath $(PRIVATE_SDK)))
+LOADER_SDK := $(PRIVATE_SDK)
+endif
+
 # The SDK links this object implicitly. Its firmware table can change without a source edit.
-LOADER_CRT := $(if $(PS5_PAYLOAD_SDK),$(PS5_PAYLOAD_SDK)/target/lib/crt1.o)
+LOADER_CRT := $(if $(LOADER_SDK),$(LOADER_SDK)/target/lib/crt1.o)
+# SDK v0.50's prospero-lld splits its default absolute script path at spaces.
+ifneq ($(words $(CURDIR)),1)
+LOADER_SCRIPT_ARG := -Wl,--script,$(LOADER_SDK)/ldscripts/elf_x86_64.x
+endif
 
 # Only the firmware-specific target prepares a private SDK when none was selected.
 # A different SDK can have an older timestamp than the last ELF. Force just the two links.
-FW_SDK := $(or $(PS5_PAYLOAD_SDK),$(BUILD)/ps5-payload-sdk)
+FW_SDK := $(or $(LOADER_SDK),$(PRIVATE_SDK))
 .PHONY: loader-14.42
 loader-14.42: $(FW_SDK)/target/lib/crt1.o
 	$(PY) tools/check_blob.py loader "$<"
 	$(MAKE) PS5_PAYLOAD_SDK="$(FW_SDK)" -W "$<" check-release
 	$(PY) tools/check_blob.py loader $(LOADERS)
 
-ifeq ($(strip $(PS5_PAYLOAD_SDK)),)
+ifeq ($(strip $(LOADER_SDK)),)
 $(FW_SDK)/target/lib/crt1.o:
 	$(PY) tools/prepare_loader_sdk.py "$(FW_SDK)"
 endif
@@ -623,7 +635,7 @@ $(BUILD)/$(1)/ps5-fg-ng.elf: $(LOADER_C) $(LOADER_CRT) $(wildcard loader/*.h com
                              $(BUILD)/$(1)/core/stub.bin $(BUILD)/$(1)/core/regstub.bin $(BUILD)/$(1)/core/applystub.bin \
                              $(BUILD)/$(1)/core/sizestub.bin $(BUILD)/$(1)/core/padstub.bin $(BUILD)/$(1)/core/core.img tools/bin2c.py \
                              $(PAUSE_IMAGE_C) $(BUILD)/$(1)/gen/webui_bin.c $(CARD_LICENCE)
-	@test -n "$$(PS5_PAYLOAD_SDK)" || { echo "set PS5_PAYLOAD_SDK (ps5-payload-dev SDK)"; exit 1; }
+	@test -n "$$(LOADER_SDK)" || { echo "set PS5_PAYLOAD_SDK (ps5-payload-dev SDK)"; exit 1; }
 	@mkdir -p $$(@D)
 	$(PY) tools/bin2c.py ng_stub_bin $(BUILD)/$(1)/core/stub.bin $$(@D)/gen/stub_bin.c
 	$(PY) tools/bin2c.py ng_regstub_bin $(BUILD)/$(1)/core/regstub.bin $$(@D)/gen/regstub_bin.c
@@ -632,7 +644,7 @@ $(BUILD)/$(1)/ps5-fg-ng.elf: $(LOADER_C) $(LOADER_CRT) $(wildcard loader/*.h com
 	$(PY) tools/bin2c.py ng_padstub_bin $(BUILD)/$(1)/core/padstub.bin $$(@D)/gen/padstub_bin.c
 	$(PY) tools/bin2c.py ng_core_img $(BUILD)/$(1)/core/core.img $$(@D)/gen/core_img.c
 	$(PY) tools/bin2c.py ng_card_licence $(CARD_LICENCE) $$(@D)/gen/card_licence.c
-	$$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -Os -ffunction-sections -fdata-sections -Wl,--gc-sections \
+	$$(LOADER_SDK)/bin/prospero-clang $(WARN) -Os -ffunction-sections -fdata-sections -Wl,--gc-sections $(LOADER_SCRIPT_ARG) \
 	    $(DEF_$(1)) -DNG_SWITCH_TEXT -o $$@ $(LOADER_C) $$(@D)/gen/stub_bin.c $$(@D)/gen/regstub_bin.c $$(@D)/gen/applystub_bin.c $$(@D)/gen/sizestub_bin.c $$(@D)/gen/padstub_bin.c \
 	    $$(@D)/gen/core_img.c $$(@D)/gen/card_licence.c $(PAUSE_IMAGE_C) $$(@D)/gen/webui_bin.c 2> $$@.log; rc=$$$$?; \
 	    grep -v 'no version information' $$@.log; rm -f $$@.log; exit $$$$rc

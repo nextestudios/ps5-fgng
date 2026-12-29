@@ -66,6 +66,8 @@ The MOTION/FSR3 release file is `build/release/ps5-fg-ng.elf`. Its debug counter
 The check looks for the two firmware comparisons in `__kernel_init` as compiled by LLVM 21.
 A different compiler may produce instructions it cannot verify. Console behavior on 14.42 remains untested.
 
-For the full PC test suite after the default build, run `make all PS5_PAYLOAD_SDK="$PWD/build/ps5-payload-sdk"`.
+For the full PC test suite after the default build, run `make all PS5_PAYLOAD_SDK=build/ps5-payload-sdk`.
+The private SDK works in a checkout with spaces in its path. For a separate SDK or `PSBC_DIR`,
+choose a path without spaces.
 To keep a private SDK across `make clean`, use `python3 -I tools/prepare_loader_sdk.py /path/to/new-sdk`
 and set `PS5_PAYLOAD_SDK` to that directory. The helper refuses to overwrite an existing directory.
