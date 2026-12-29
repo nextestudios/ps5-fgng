@@ -4827,8 +4827,39 @@ static void wait_texts(void)
     waiting[0] = NULL;
 }
 
+/* The tests below use the first game's tables directly. Also check the registries
+ * linked into the loader, where a missing game would leave both tabs invisible. */
+static void registered_profile(const char *title, const char *version)
+{
+    unsigned games = 0, tabs = 0, sets = 0;
+    for (unsigned i = 0; i < ng_game_count; ++i) {
+        const struct ng_game *g = ng_games[i];
+        if (!strcmp(g->title_id, title) && !strcmp(g->version, version))
+            ++games;
+    }
+    for (unsigned i = 0; i < ng_gametab_count; ++i) {
+        const struct ng_gametab *t = ng_gametabs[i];
+        if (strcmp(t->title_id, title) || strcmp(t->version, version))
+            continue;
+        ++tabs;
+        EXPECT(t->row && t->rows && t->page_own && t->tab_title && !strcmp(t->tab_title, "FGNG Settings"));
+        EXPECT(t->graphics_rows && t->page_graphics && t->graphics_tab_title &&
+               !strcmp(t->graphics_tab_title, "FGNG Graphics"));
+    }
+    for (unsigned i = 0; i < ng_patch_set_count; ++i) {
+        const struct ng_patch_set *s = ng_patch_sets[i];
+        if (!strcmp(s->title_id, title) && !strcmp(s->version, version)) {
+            ++sets;
+            EXPECT(s->patch && s->count && s->rules);
+        }
+    }
+    EXPECTM(games == 1 && tabs == 1 && sets == 1, "%s %s: games=%u tabs=%u sets=%u", title, version, games, tabs, sets);
+}
+
 int main(int argc, char **argv)
 {
+    registered_profile("PPSA38500", "01.002.001");
+    registered_profile("PPSA01547", "01.003.001");
     snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "/tmp/ng_gametab_test");
     mkdir(dir, 0777);
     snprintf(settings, sizeof settings, "%s/settings.txt", dir);

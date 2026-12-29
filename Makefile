@@ -24,6 +24,7 @@ DEF_debug   := -DNG_DEBUG_BUILD
 
 SWITCH_SRC := switches/switches.def common/ng_switch.h common/ng_switch.c
 COMMON_C   := common/ng_switch.c
+GAMES_C    := games/games.c games/gta6/game.c games/gta6/game_ppsa01547.c
 PATCH_C    := loader/patch.c loader/xml.c games/patch_sets.c games/gta6/patches.c games/gta6/patches_gen.c \
               games/gta6/patches_vipatch.c games/gta6/patches_ppsa01547.c games/gta6/patches_gen_ppsa01547.c
 GAMETAB_C  := loader/gametab.c loader/reset.c games/gametabs.c games/gta6/gametab_gen.c games/gta6/ppsa01547/gametab_gen.c
@@ -45,7 +46,7 @@ CARD_GLYPHS  := assets/card_glyphs.bin
 CARD_LICENCE := assets/card_glyphs.LICENCE.txt
 WEB_SRC    := web/index.html tools/gen_webui.py switches/switches.def
 LIFE_C     := loader/life.c loader/blackbox.c
-LOADER_C   := loader/main.c loader/inject.c $(LIFE_C) loader/place.c loader/sensors.c loader/uiscan.c loader/text.c games/games.c games/gta6/game.c games/gta6/game_ppsa01547.c $(COMMON_C) $(PATCH_C) \
+LOADER_C   := loader/main.c loader/inject.c $(LIFE_C) loader/place.c loader/sensors.c loader/uiscan.c loader/text.c $(GAMES_C) $(COMMON_C) $(PATCH_C) \
               $(GAMETAB_C) loader/extras.c $(EXTRAS_C) loader/live.c loader/budget.c $(WEB_C)
 
 .PHONY: all test test-inject gen ngsc shaders core loader check-release clean gen-patches gen-gametab gen-vipatch gen-card
@@ -354,11 +355,11 @@ $(foreach f,$(FLAVOURS),$(eval $(call PATCH_TEST,$(f))))
 
 # FGNG's rows in the game's Settings menu: the loader side against a stand-in game
 define GAMETAB_TEST
-$(BUILD)/$(1)/host/gametab_test.ok: tests/host/gametab_test.c $(GAMETAB_C) loader/preset.c $(PATCH_C) loader/place.c games/gta6/game.c $(SWITCH_SRC) \
+$(BUILD)/$(1)/host/gametab_test.ok: tests/host/gametab_test.c $(GAMETAB_C) loader/preset.c $(PATCH_C) loader/place.c $(GAMES_C) $(SWITCH_SRC) \
                                     $(wildcard loader/*.h common/*.h) $(PAUSE_IMAGE_C)
 	@mkdir -p $$(@D)
 	$(HOSTCC) -O1 -g $(WARN) $(DEF_$(1)) -o $$(@:.ok=) tests/host/gametab_test.c $(GAMETAB_C) loader/preset.c $(PATCH_C) loader/place.c \
-	    games/gta6/game.c $(COMMON_C) $(PAUSE_IMAGE_C)
+	    $(GAMES_C) $(COMMON_C) $(PAUSE_IMAGE_C)
 	$$(@:.ok=) $$(@D)/gametab_test.d
 	@touch $$@
 endef
@@ -376,9 +377,10 @@ $(BUILD)/host/gametab_gen_test.ok: tests/host/gametab_gen_test.py tools/gen_game
 	$(PY) tests/host/gametab_gen_test.py switches/switches.def games/gta6 games/gta6/gametab_gen.c
 	@touch $@
 
-# games/gta6/gametab_gen.c again (needs clang, ld.lld, llvm-objcopy, llvm-nm); the file is kept in this tree
+# Regenerate both checked-in menu tables (needs clang, ld.lld, llvm-objcopy, llvm-nm).
 gen-gametab:
 	$(PY) tools/gen_gametab.py switches/switches.def games/gta6 games/gta6/gametab_gen.c
+	$(PY) tools/gen_gametab.py switches/switches.def games/gta6/ppsa01547 games/gta6/ppsa01547/gametab_gen.c
 
 # the loader's extras: hitches.txt, the presets, the report bundle (its zip checked again by Python's zipfile).
 # The test writes its files into $(BUILD)/<flavour>/host/extras and replaces them on each run
@@ -585,9 +587,9 @@ $(BUILD)/$(1)/core/core.img: $(CORE_C) core/blobs.S core/blobs_fsr3.S core/core.
 	    $(foreach p,$(FSR3_BLOBS),$(BUILD)/$(1)/shaders/fsr3/$(p).ngs)
 
 $(BUILD)/$(1)/host/inject_test.ok: tests/host/inject_test.c $(wildcard tests/host/*.h) $(BUILD)/$(1)/core/stub.bin $(BUILD)/$(1)/core/core.img loader/uiscan.c \
-                                   gpu/ng_gpu_words.c games/games.c games/gta6/game.c games/gta6/game_ppsa01547.c $(wildcard loader/*.h common/*.h gpu/*.h games/*.h)
+                                   gpu/ng_gpu_words.c $(GAMES_C) $(wildcard loader/*.h common/*.h gpu/*.h games/*.h)
 	@mkdir -p $$(@D)
-	$(HOSTCC) -O1 -g $(WARN) -o $$(@:.ok=) tests/host/inject_test.c gpu/ng_gpu_words.c loader/uiscan.c games/games.c games/gta6/game.c games/gta6/game_ppsa01547.c
+	$(HOSTCC) -O1 -g $(WARN) -o $$(@:.ok=) tests/host/inject_test.c gpu/ng_gpu_words.c loader/uiscan.c $(GAMES_C)
 	$$(@:.ok=) $(BUILD)/$(1)/core/stub.bin $(BUILD)/$(1)/core/core.img
 	@touch $$@
 endef
