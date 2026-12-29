@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Swordpdf/ps5-fgng/releases/latest"><img src="https://img.shields.io/github/v/release/Swordpdf/ps5-fgng?style=flat-square&color=ff4fb8&label=release" alt="Latest release"></a>
+  <a href="https://github.com/nextestudios/ps5-fgng/releases/tag/v1.0.0-fw14.42"><img src="https://img.shields.io/badge/PS5-14.42%20preview-ff4fb8?style=flat-square" alt="Firmware 14.42 preview"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-965aff?style=flat-square" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/PS5%20%C2%B7%20PS5%20Pro-jailbroken-3fe0ff?style=flat-square" alt="PS5 and PS5 Pro, jailbroken">
 </p>
@@ -14,16 +14,16 @@
 </p>
 
 <p align="center">
-  <a href="docs/TOOLCHAIN.md#loader-sdk-for-firmware-1440-and-1442"><b>Build for 14.42</b></a> ·
-  <a href="#download"><b>Upstream downloads</b></a> ·
+  <a href="https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42/FGNG-1.0.0-fw14.42.zip"><b>Download ZIP</b></a> ·
+  <a href="https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42/ps5-fg-ng-fw14.42.elf"><b>ELF only</b></a> ·
   <a href="#getting-started"><b>Getting started</b></a> ·
   <a href="#lossless-scaling-lsfg-40"><b>LSFG 4.0</b></a> ·
   <a href="docs/REFERENCE.md"><b>Reference</b></a>
 </p>
 
-**Firmware 14.40 and 14.42** · This fork builds the MOTION/FSR3 loader with `make loader-14.42`.
-The build checks both firmware versions in the release and debug files. Testing on a PS5 running 14.42
-is still pending. See the [build instructions](docs/TOOLCHAIN.md#loader-sdk-for-firmware-1440-and-1442).
+**Firmware 14.40 and 14.42** · This fork's [MOTION/FSR3 preview](https://github.com/nextestudios/ps5-fgng/releases/tag/v1.0.0-fw14.42)
+passed the PC tests. Testing on a PS5 running 14.42 is still pending.
+To build it from source, see [`make loader-14.42`](docs/TOOLCHAIN.md#loader-sdk-for-firmware-1440-and-1442).
 
 ## Highlights
 
@@ -47,8 +47,14 @@ is still pending. See the [build instructions](docs/TOOLCHAIN.md#loader-sdk-for-
 
 ## Download
 
-These are the original 1.0.0 downloads. For firmware 14.40 or 14.42, use this fork's
-[loader build](docs/TOOLCHAIN.md#loader-sdk-for-firmware-1440-and-1442) instead.
+For firmware 14.40 or 14.42, choose the [ZIP package](https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42/FGNG-1.0.0-fw14.42.zip)
+or the [standalone ELF](https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42/ps5-fg-ng-fw14.42.elf).
+Both contain the same MOTION/FSR3 executable. The ZIP also includes the licenses and a test report in Portuguese.
+[SHA-256 checksums](https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42/SHA256SUMS) are available for both downloads.
+
+### Original upstream downloads
+
+The upstream 1.0.0 files below predate the firmware 14.40 and 14.42 preview.
 
 | File | What it is |
 |---|---|
@@ -56,7 +62,7 @@ These are the original 1.0.0 downloads. For firmware 14.40 or 14.42, use this fo
 | **ps5-fg-ng-1.0.0-lsfg4.elf** | FGNG with LSFG 4.0 in MOTION's place, once its pack is on the console ([below](#lossless-scaling-lsfg-40)). |
 | **fgng-lsfg4-kit-2.tar.xz** | Makes that pack on your PC. It holds no part of Lossless Scaling. |
 
-Send one of the two ELF files, not both. Get them from the **[latest release](https://github.com/Swordpdf/ps5-fgng/releases/latest)**.
+These three files are available on the [upstream release page](https://github.com/Swordpdf/ps5-fgng/releases/latest).
 
 ## Getting started
 
