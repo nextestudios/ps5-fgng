@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nextestudios/ps5-fgng/releases/tag/v1.0.0-fw14.42"><img src="https://img.shields.io/badge/PS5-14.42%20preview-ff4fb8?style=flat-square" alt="Firmware 14.42 preview"></a>
+  <a href="https://github.com/nextestudios/ps5-fgng/releases/tag/v1.0.0-fw14.42-r2"><img src="https://img.shields.io/badge/PS5-14.40%20%2F%2014.42%20r2-ff4fb8?style=flat-square" alt="Firmware 14.40 and 14.42 preview r2"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-965aff?style=flat-square" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/PS5%20%C2%B7%20PS5%20Pro-jailbroken-3fe0ff?style=flat-square" alt="PS5 and PS5 Pro, jailbroken">
 </p>
@@ -14,15 +14,26 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42/FGNG-1.0.0-fw14.42.zip"><b>Download ZIP</b></a> ·
-  <a href="https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42/ps5-fg-ng-fw14.42.elf"><b>ELF only</b></a> ·
+  <a href="https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42-r2/FGNG-1.0.0-14.40-14.42-r2.zip"><b>Download ZIP</b></a> ·
+  <a href="https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42-r2/ps5-fg-ng-14.40-14.42-r2.elf"><b>ELF only</b></a> ·
   <a href="#getting-started"><b>Getting started</b></a> ·
   <a href="#lossless-scaling-lsfg-40"><b>LSFG 4.0</b></a> ·
   <a href="docs/REFERENCE.md"><b>Reference</b></a>
 </p>
 
-**Firmware 14.40 and 14.42** · This fork's [MOTION/FSR3 preview](https://github.com/nextestudios/ps5-fgng/releases/tag/v1.0.0-fw14.42)
-passed the PC tests. Testing on a PS5 running 14.42 is still pending.
+## Game profiles
+
+**Firmware 14.40 and 14.42** · [MOTION/FSR3 preview r2](https://github.com/nextestudios/ps5-fgng/releases/tag/v1.0.0-fw14.42-r2)
+includes both GTA VI profiles in one ELF. Check the title ID and version together.
+
+| Title ID | Game version | Settings tabs |
+|---|---|---|
+| PPSA01547 | 01.003.001 | FGNG Settings and FGNG Graphics, added in r2 |
+| PPSA38500 | 01.002.001 | FGNG Settings and FGNG Graphics |
+
+This build combines [#279](https://github.com/Swordpdf/ps5-fgng/pull/279) and
+[#310](https://github.com/Swordpdf/ps5-fgng/pull/310). It passed the PC tests. Console validation
+of this combination on 14.40 and 14.42 is pending.
 To build it from source, see [`make loader-14.42`](docs/TOOLCHAIN.md#loader-sdk-for-firmware-1440-and-1442).
 
 ## Highlights
@@ -47,10 +58,10 @@ To build it from source, see [`make loader-14.42`](docs/TOOLCHAIN.md#loader-sdk-
 
 ## Download
 
-For firmware 14.40 or 14.42, choose the [ZIP package](https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42/FGNG-1.0.0-fw14.42.zip)
-or the [standalone ELF](https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42/ps5-fg-ng-fw14.42.elf).
+For firmware 14.40 or 14.42, choose the [r2 ZIP package](https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42-r2/FGNG-1.0.0-14.40-14.42-r2.zip)
+or the [standalone r2 ELF](https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42-r2/ps5-fg-ng-14.40-14.42-r2.elf).
 Both contain the same MOTION/FSR3 executable. The ZIP also includes the licenses and a test report in Portuguese.
-[SHA-256 checksums](https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42/SHA256SUMS) are available for both downloads.
+[SHA-256 checksums](https://github.com/nextestudios/ps5-fgng/releases/download/v1.0.0-fw14.42-r2/SHA256SUMS) are available for both downloads.
 
 ### Original upstream downloads
 

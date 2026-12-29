@@ -20,6 +20,9 @@ generators (MOTION, FSR3).
 
 ## What is tested on a console
 
+These results describe earlier builds. The combined r2 preview still needs console testing with
+the 14.40 and 14.42 loader SDK. See [the two game profiles](../README.md#game-profiles).
+
 PPSA01547 01.003.001 was tested on a PS5 Pro, 4K output at 120 Hz, HDR (firmware 13.00): MOTION in 30 to 60 and
 40 to 120; PSSR as shipped, 35 % and 50 %; game TAA with the PS5 and the PS5 Pro graphics presets, the L3+R3
 effect's fix, a launch render size and the live TAA sizes (720p and back while the game ran); lighter shadows, the

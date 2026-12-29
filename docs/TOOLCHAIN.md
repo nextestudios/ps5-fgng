@@ -46,12 +46,14 @@ already pairs the v0.50 tools with `crt1.o` from
 [SDK revision dfcd88c](https://github.com/ps5-payload-dev/sdk/commit/dfcd88c5b30c6afd60a8ee771e46fef23e6a6aa0),
 which added 14.42 and retained 14.40. You can reuse an SDK prepared by that branch.
 
-Set `PSBC_DIR` as described above. The loader also needs Python 3, `unzip`, `tar`, GNU Make
-and LLVM 21 with `llvm-config`, Clang, LLD and the LLVM tools on `PATH`. If you set `LLVM_CONFIG`,
-use its absolute path, for example `export LLVM_CONFIG="$(command -v llvm-config-21)"`.
-From the FGNG root, run the following.
+Set `PSBC_DIR` as described above. The loader also needs Python 3, `unzip`, `tar` and GNU Make.
+The r2 preview uses LLVM 21.1.8 for the core and LLVM 18.1.8 for the SDK startup object and loader,
+with Clang, LLD and the LLVM tools installed for both versions. In a fresh checkout on Ubuntu 26.04,
+keep LLVM 21 first on `PATH` and set `LLVM_CONFIG` to the absolute path for LLVM 18.
 
 ```sh
+export PATH="/usr/lib/llvm-21/bin:$PATH"
+export LLVM_CONFIG=/usr/bin/llvm-config-18
 make loader-14.42
 ```
 
@@ -63,8 +65,10 @@ to the stock SDK, unset it and run the command again to use the private copy.
 The target checks `crt1.o` first, then relinks both loaders even when the selected SDK is older
 than a previous build. It runs `make check-release` and checks both unstripped files with `llvm-objdump`.
 The MOTION/FSR3 release file is `build/release/ps5-fg-ng.elf`. Its debug counterpart is `build/debug/ps5-fg-ng.elf`.
-The check looks for the two firmware comparisons in `__kernel_init` as compiled by LLVM 21.
-A different compiler may produce instructions it cannot verify. Console behavior on 14.42 remains untested.
+The check looks for the two firmware comparisons in `__kernel_init`. It works with LLVM 18 and 21.
+It does not exercise the console. Run `make test` for the host checks, including both profile registrations,
+their Settings and Graphics tabs, and the corresponding patch tables. To regenerate the menu tables for
+both profiles, run `make gen-gametab`.
 
 For the full PC test suite after the default build, run `make all PS5_PAYLOAD_SDK=build/ps5-payload-sdk`.
 The private SDK works in a checkout with spaces in its path. For a separate SDK or `PSBC_DIR`,
